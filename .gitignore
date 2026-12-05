@@ -22,3 +22,11 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+
+# Workspace dependencies and generated output
+node_modules/
+dist/
+playwright-report/
+test-results/
+/apps/web/public/assets/
+/assets/sources/
