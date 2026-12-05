@@ -1,5 +1,38 @@
 # 아키텍처
 
+## 기술 스택
+
+공통 개발 환경은 Node.js 24, npm 11 워크스페이스, TypeScript다.
+
+| 영역 | 현재 사용 | 도입 예정과 역할 |
+| --- | --- | --- |
+| 웹 | React, Vite, Phaser | Zustand로 UI 상태를 관리하고 Socket.IO 클라이언트로 회의 대화 스트림을 수신한다. |
+| API | NestJS | PostgreSQL에 경기 데이터를 저장하고, Zod로 API 입력을 검증한다. NestJS의 Socket.IO 게이트웨이는 회의 문구를 스트리밍한다. |
+| 게임 규칙 및 AI | TypeScript 규칙 패키지 | LangGraph.js로 회의 생성 흐름을 구성하고 LangChain의 `@langchain/openai`로 LLM을 호출한다. |
+| 검증 | Vitest, Playwright | Biome으로 린트와 포맷을 검사한다. |
+| CI 및 배포 | GitHub Actions | Docker Compose로 로컬 서비스 구성을 관리하고 AWS에 배포한다. |
+| 관측 | — | LangSmith로 LLM 실행을 추적하고, Sentry로 오류를 수집하고, PostHog로 제품 사용 지표를 수집한다. |
+
+## 폴더 구조
+
+| 현재 경로 | 내용 |
+| --- | --- |
+| `apps/web/src/` | React 화면, 스타일, Phaser 캠프 씬 |
+| `apps/api/src/` | NestJS 진입점, 모듈, HTTP 컨트롤러와 단위 테스트 |
+| `packages/game-core/src/` | TypeScript 게임 규칙과 경기 기본값 |
+| `tests/e2e/` | Playwright 브라우저 스모크 테스트 |
+| `docs/spec/` | 게임 시스템, 밸런스 테스트, 에셋 원본 명세 |
+| `.github/workflows/` | GitHub Actions CI 워크플로 |
+
+| 추가 예정 경로 | 내용 |
+| --- | --- |
+| `apps/web/src/state/`, `apps/web/src/realtime/` | Zustand 스토어, Socket.IO 클라이언트 |
+| `apps/api/src/realtime/`, `apps/api/src/persistence/` | 대화 스트리밍 게이트웨이, PostgreSQL 데이터 접근과 마이그레이션 |
+| `apps/api/src/ai/` | LangGraph.js 회의 흐름, LangChain/OpenAI 연동과 LangSmith 추적 |
+| `infra/` | Docker Compose와 AWS 배포 설정 |
+
+에셋 제작과 배포 경로는 [개발 가이드의 에셋 경로](DEVELOPMENT.md#에셋-경로와-후속-개발)에 정리한다.
+
 ## 애플리케이션 경계
 
 | 구성 | 책임 |
@@ -13,6 +46,8 @@ Scaffold의 공개 API는 `GET /api/health`다. 성공 응답은 HTTP 200과 `{"
 ## 경기 상태와 비공개 제출
 
 서버가 전체 경기 상태를 보유한다. 클라이언트와 AI에는 공개 상태와 해당 구성원 자신의 비공개 상태로 구성한 뷰를 제공한다. 클라이언트는 명령을 보내고 서버가 응답으로 반환한 상태를 렌더링한다. 회의용 LLM에는 허용된 정보만 전달하고, 생성된 문구는 발언과 설명에 사용한다.
+
+회의 대화는 서버의 LangGraph.js 흐름에서 생성하고 Socket.IO로 웹에 전달할 예정이다. 게임 상태 전이, 행동 검증 및 정산은 TypeScript 규칙 패키지가 맡는다.
 
 ```text
 이벤트·공급 갱신 → 소비·AP 계산 → 회의·정책

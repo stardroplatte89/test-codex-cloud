@@ -11,6 +11,8 @@ npm run dev
 
 웹은 `http://localhost:3000`, API는 `http://localhost:3001/api/health`를 사용한다. 헬스 응답은 `{"status":"ok"}`이다. 웹을 거치는 요청은 `http://localhost:3000/api/health`로 확인할 수 있다. 두 프로세스는 같은 터미널에서 실행되며 Ctrl+C로 종료한다.
 
+현재 부팅에는 Node.js와 npm이 필요하다. PostgreSQL, Docker Compose, AWS 및 외부 서비스 연동은 도입 예정이다. 전체 스택과 폴더별 책임은 [아키텍처](ARCHITECTURE.md#폴더-구조)를 참고한다.
+
 ## 검증
 
 루트에서 실행한다.
@@ -30,6 +32,8 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e
 ```
 
 CI는 lockfile로 설치하고 타입 검사, 빌드, Vitest, Playwright를 실행한다. Playwright는 1920×1080과 844×390에서 가로 화면과 API 연결, 세로 화면에서 회전 안내를 검사한다. API 빌드 결과는 `npm run start -w @game/api`로 실행할 수 있다. 웹 빌드 결과는 `apps/web/dist/`에 생성되며 배포 시 동일 오리진에서 `/api`를 NestJS로 연결한다.
+
+린트와 포맷 검사는 Biome 도입 후 CI에 추가한다.
 
 ## 에셋 경로와 후속 개발
 
