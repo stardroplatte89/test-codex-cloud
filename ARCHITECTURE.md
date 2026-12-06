@@ -19,7 +19,7 @@
 | --- | --- |
 | `apps/web/src/` | React 화면, 스타일, Phaser 캠프 씬 |
 | `apps/api/src/` | NestJS 진입점, 모듈, HTTP 컨트롤러와 단위 테스트 |
-| `packages/game-core/src/` | TypeScript 게임 규칙과 경기 기본값 |
+| `packages/game-core/src/` | 라운드 정산, AI 행동 평가, 결정론적 경기 시뮬레이션 |
 | `tests/e2e/` | Playwright 브라우저 스모크 테스트 |
 | `docs/spec/` | 게임 시스템, 밸런스 테스트, 에셋 원본 명세 |
 | `.github/workflows/` | GitHub Actions CI 워크플로 |
@@ -39,7 +39,7 @@
 | --- | --- |
 | `apps/web` | React는 HUD, 대화, 정책, 이벤트 모달과 입력 UI를 그린다. Phaser는 640×360 논리 해상도의 월드, 배경, 스프라이트와 효과를 그린다. |
 | `apps/api` | NestJS가 HTTP 요청을 받고 게임 세션, 명령 검증 호출, 마감, 정산 및 공개 범위를 관리한다. |
-| `packages/game-core` | 웹, 서버, LLM에 의존하지 않는 TypeScript 규칙 패키지다. Scaffold에서는 경기 기본값을 내보낸다. 후속 구현에서 검증, 상태 전이, 난수, 정산, AI 행동 평가를 맡는다. |
+| `packages/game-core` | 웹 프레임워크와 LLM에 의존하지 않는 Node.js용 TypeScript 규칙 패키지다. 제출 검증, 상태 전이, 난수, 정산, AI 행동 평가와 시뮬레이션을 맡는다. |
 
 Scaffold의 공개 API는 `GET /api/health`다. 성공 응답은 HTTP 200과 `{"status":"ok"}`이다. 개발 환경에서 Vite가 `/api`를 NestJS로 프록시하며, 브라우저는 헬스 응답으로 연결 상태를 표시한다.
 
@@ -48,6 +48,8 @@ Scaffold의 공개 API는 `GET /api/health`다. 성공 응답은 HTTP 200과 `{"
 서버가 전체 경기 상태를 보유한다. 클라이언트와 AI에는 공개 상태와 해당 구성원 자신의 비공개 상태로 구성한 뷰를 제공한다. 클라이언트는 명령을 보내고 서버가 응답으로 반환한 상태를 렌더링한다. 회의용 LLM에는 허용된 정보만 전달하고, 생성된 문구는 발언과 설명에 사용한다.
 
 회의 대화는 서버의 LangGraph.js 흐름에서 생성하고 Socket.IO로 웹에 전달할 예정이다. 게임 상태 전이, 행동 검증 및 정산은 TypeScript 규칙 패키지가 맡는다.
+
+엔진의 `decisionView`는 공개 상태와 해당 구성원의 비공개 입력으로 AI 판단 화면을 만든다. 지출 단계에서는 자신의 실제 수확과 확정 노동을 사용하며, 다른 구성원의 수확과 아직 공개되지 않은 노동 정산은 보이지 않는다. 시뮬레이션에서도 같은 판단 화면·행동 검증·정산을 사용한다. 회의 문구 생성은 구조화된 공개 약속을 입력으로 받으며 생성에 실패하면 같은 약속을 템플릿으로 출력한다.
 
 ```text
 이벤트·공급 갱신 → 소비·AP 계산 → 회의·정책

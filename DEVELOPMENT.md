@@ -35,6 +35,16 @@ CI는 lockfile로 설치하고 타입 검사, 빌드, Vitest, Playwright를 실�
 
 린트와 포맷 검사는 Biome 도입 후 CI에 추가한다.
 
+### AI 전략 비교
+
+```sh
+npm run build -w @game/core
+node packages/game-core/scripts/compare-ai.mjs 1 2
+node packages/game-core/scripts/compare-ai.mjs 1001 1002
+````
+
+두 숫자는 시작과 끝 시드 인덱스다. 한 번에 같은 패널의 범위를 지정한다. 선택적으로 뒤에 `common`, `lookahead`, `adaptive`를 넘겨 비교할 전략을 고른다. 출력에는 5·6·8·10인별 대조군·실험군 승리와 붕괴 건수, 판단당 평균 시간, 전체 차이가 포함된다. 전체 패널은 탐색 `1 1000`, 검증 `1001 2000`이다. [테스트 및 밸런스 명세](docs/spec/game-test-plan.md)
+
 ## 에셋 경로와 후속 개발
 
 | 경로 | 내용 |
@@ -47,4 +57,4 @@ CI는 lockfile로 설치하고 타입 검사, 빌드, Vitest, Playwright를 실�
 
 수동·자동 후보는 같은 검수 과정을 거친다. 승인된 파일을 CLI가 검증하고, 게임은 manifest의 Asset ID를 사용한다. OpenAI Image API의 키는 제작 환경에서만 관리한다. PixelLab으로 MVP의 `idle`·`talk`를 제작할 때는 수동 가져오기를 기본으로 사용한다. PixelLab API는 자동화가 필요한 경우 추가한다. [에셋 명세](docs/spec/Asset.md)
 
-후속 작업은 엔진 정산과 재현 테스트, 서버·웹의 첫 라운드 연결, 규칙 기반 AI와 시뮬레이션, 대표 에셋과 파이프라인, 전체 게임 통합 순으로 진행한다. [테스트 및 밸런스 명세](docs/spec/game-test-plan.md)
+후속 작업은 서버·웹의 첫 라운드 연결, AI 비교의 전체 검증 패널 실행, 대표 에셋과 파이프라인, 전체 게임 통합 순으로 진행한다. [테스트 및 밸런스 명세](docs/spec/game-test-plan.md)
